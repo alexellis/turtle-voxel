@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>VOXEL REEF // 01 — Green Sea Turtle (Chelonia mydas)</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#073c58}
+  #c{position:fixed;inset:0;display:block}
+  #vig{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(120% 92% at 50% 40%, transparent 55%, rgba(2,16,26,.6) 100%)}
+  #hud{position:fixed;inset:0;pointer-events:none;color:rgba(214,238,248,.88);
+    font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    text-shadow:0 1px 4px rgba(0,20,35,.75);transition:opacity .6s;padding:14px}
+  #hud.off{opacity:0}
+  .tl{position:absolute;top:18px;left:20px;max-width:430px}
+  .eyebrow{font-size:10px;letter-spacing:3px;color:rgba(178,216,232,.55)}
+  .title{margin:2px 0 5px;font-size:19px;font-weight:700;color:#f2fbff;letter-spacing:1px}
+  .latin{font-weight:400;font-style:italic;color:#f2b13c;font-size:15px}
+  .blurb{font-size:10.5px;line-height:1.55;color:rgba(178,216,232,.6);max-width:320px}
+  .tr{position:absolute;top:18px;right:20px;text-align:right}
+  .cnt{font-size:26px;font-weight:700;color:#eafaff;letter-spacing:1px}
+  .tr .sub{font-size:9px;letter-spacing:2.5px;color:rgba(178,216,232,.5)}
+  .br{position:absolute;bottom:16px;right:20px;color:#ff6a52;font-size:10px;letter-spacing:2px}
+  .keys{position:absolute;bottom:14px;left:20px;font-size:10.5px;
+    color:rgba(210,235,247,.88);white-space:pre;line-height:1.55;
+    text-shadow:0 1px 6px rgba(0,14,26,.95),0 0 2px rgba(0,10,20,.8)}
+  .keys b{color:#ffffff;font-weight:700}
+  #snd{position:absolute;left:50%;top:18%;transform:translateX(-50%);
+    letter-spacing:2px;font-size:11px;color:rgba(235,252,255,.85);
+    background:rgba(6,40,62,.45);padding:6px 16px;border-radius:20px;
+    border:1px solid rgba(160,220,240,.25);transition:opacity 1.2s;white-space:pre}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="hud">
+  <div class="tl">
+    <div class="eyebrow">VOXEL REEF &nbsp;//&nbsp; 01</div>
+    <div class="title">Green Sea Turtle <span class="latin">Chelonia mydas</span></div>
+    <div class="blurb">Gliding over a sand-flat coral reef — every shell scale
+    and fin placed block by block, lit by volumetric shafts of light.</div>
+  </div>
+  <div class="tr">
+    <div class="sub">RENDER</div>
+    <div class="cnt" id="cnt">0</div>
+    <div class="sub">VOXELS</div>
+  </div>
+  <div class="br">SEASON 06</div>
+  <div class="keys"><b>wasd</b>   take the turtle &nbsp; W/S thrust · A/D steer · Q↑/E↓ rise-dive · shift boost
+<b>drag</b>   orbit the camera &nbsp; <b>scroll</b> zoom · <b>shift</b>+scroll focus
+<b>space</b>  pause &nbsp; <b>t</b> release turtle &nbsp; <b>r</b> reset &nbsp; <b>h</b> HUD &nbsp; <b>m</b> mute</div>
+  <div id="snd">click anywhere — sound is procedural</div>
+</div>
+<script type="module">
+import { boot } from './src/main.js';
+boot();
+</script>
+</body>
+</html>
