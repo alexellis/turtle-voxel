@@ -52,6 +52,65 @@ export function toggleMute(){
   return muted;
 }
 
+export function playPop(){
+  if (!AC || AC.state !== 'running' || muted) return;
+  const t0 = AC.currentTime;
+  /* bright plip */
+  const o1 = AC.createOscillator(); o1.type = 'sine';
+  o1.frequency.setValueAtTime(1100, t0);
+  o1.frequency.exponentialRampToValueAtTime(1900, t0 + 0.07);
+  const g1 = AC.createGain();
+  g1.gain.setValueAtTime(0.0001, t0);
+  g1.gain.exponentialRampToValueAtTime(0.12, t0 + 0.015);
+  g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+  /* soft underwater gulp below */
+  const o2 = AC.createOscillator(); o2.type = 'sine';
+  o2.frequency.setValueAtTime(320, t0 + 0.02);
+  o2.frequency.exponentialRampToValueAtTime(120, t0 + 0.22);
+  const g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.0001, t0 + 0.02);
+  g2.gain.exponentialRampToValueAtTime(0.13, t0 + 0.06);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200;
+  o1.connect(g1); g1.connect(lp); lp.connect(master);
+  o2.connect(g2); g2.connect(lp);
+  o1.start(t0); o1.stop(t0 + 0.2); o2.start(t0 + 0.02); o2.stop(t0 + 0.36);
+}
+
+export function playChew(){
+  if (!AC || AC.state !== 'running' || muted) return;
+  const t0 = AC.currentTime;
+  /* two quick short clicks: a tiny "chomp chomp" */
+  [0, 0.11].forEach(dt => {
+    const o = AC.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(280, t0 + dt);
+    o.frequency.exponentialRampToValueAtTime(150, t0 + dt + 0.08);
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t0 + dt);
+    g.gain.exponentialRampToValueAtTime(0.09, t0 + dt + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.1);
+    o.connect(g); g.connect(master);
+    o.start(t0 + dt); o.stop(t0 + dt + 0.12);
+  });
+}
+
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+export function playChime(){
+  if (!AC || AC.state !== 'running' || muted) return;
+  const base = PENTA[(Math.random() * PENTA.length) | 0];
+  const t0 = AC.currentTime;
+  [ [base, 0], [base * 1.5, 0.09] ].forEach(([f, dt]) => {
+    const o = AC.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t0 + dt);
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t0 + dt);
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + dt + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.6);
+    o.connect(g); g.connect(master);
+    o.start(t0 + dt); o.stop(t0 + dt + 0.7);
+  });
+}
+
 function scheduleWhale(){
   setTimeout(() => {
     if (AC && AC.state === 'running' && !muted) whaleCall();

@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { seed, rnd, hash3, hash2, n2, mixc, put, ball, bake, clamp } from './util.js';
+import { seed, rnd, hash3, hash2, n2, mixc, put, ball, bake, clamp } from './util.js?v=3';
 
 const S = 0.5;      /* decor / coral grid */
 const RS = 0.65;    /* fine sand grid */

@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { seed, rnd, ss, clamp, lerp, dotTexture } from './util.js';
+import { seed, rnd, ss, clamp, lerp, dotTexture } from './util.js?v=3';
 
 export function addBackdrop(scene){
   const bg = new THREE.ShaderMaterial({

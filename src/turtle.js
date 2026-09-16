@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { seed, rnd, hash3, hash2, n2, n3, mixc, put, bake, clamp } from './util.js';
+import { seed, rnd, hash3, hash2, n2, n3, mixc, put, bake, clamp } from './util.js?v=3';
 
 const S = 0.32;
 

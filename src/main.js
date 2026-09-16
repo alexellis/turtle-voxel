@@ -1,8 +1,9 @@
 import * as THREE from '../vendor/three.module.js';
-import { makeTurtle } from './turtle.js';
-import { buildReef, makeSchool, surfY, floorHeight, FLOOR_R } from './reef.js';
-import { addBackdrop, makeSurface, makeRays, makeParticles } from './world.js';
-import { startAudio, toggleMute } from './audio.js';
+import { makeTurtle } from './turtle.js?v=3';
+import { buildReef, makeSchool, surfY, floorHeight, FLOOR_R } from './reef.js?v=3';
+import { addBackdrop, makeSurface, makeRays, makeParticles } from './world.js?v=3';
+import { startAudio, toggleMute, playPop, playChime, playChew } from './audio.js?v=3';
+import { makeToys } from './toys.js?v=3';
 
 const wrapPi = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
@@ -31,11 +32,12 @@ export function boot(){
   const surf = makeSurface();         scene.add(surf.mesh);
   const rays = makeRays();            scene.add(rays.group);
   const fx = makeParticles(surfY, floorHeight); scene.add(fx.group);
+  const toys = makeToys(voxMat, floorHeight, FLOOR_R); scene.add(toys.group);
   const TOTAL = T.total + R.total + SC.total;
 
   /* ------- turtle simulation (pilot + autopilot) ------- */
   const st = { pos: new THREE.Vector3(0, 1.3, 0), ry: -0.62, vy: 0, spd: 1.5,
-               stroke: 0, pilot: false };
+               stroke: 0, pilot: false, chomp: 0 };
   const keys = new Set();
   const K = c => keys.has(c);
   const MOVE = new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE',
@@ -53,6 +55,8 @@ export function boot(){
   const sndEl = document.getElementById('snd');
   const hudEl = document.getElementById('hud');
   const cntEl = document.getElementById('cnt');
+  const jellyN = document.getElementById('jellyN');
+  const hoopN = document.getElementById('hoopN');
   let firstGesture = false;
   let hideT = 0;
   function flashHint(text, ms){
@@ -102,7 +106,8 @@ export function boot(){
       flashHint('piloting the turtle — shift boost, T to release', 2600);
     }
     if (!e.repeat) keys.add(e.code);
-    if (e.code === 'Space'){ paused = !paused; e.preventDefault(); }
+    if (e.code === 'Space'){ st.chomp = 0.45; playChew(); e.preventDefault(); }
+    if (e.code === 'KeyP') paused = !paused;
     if (e.code === 'KeyT' && st.pilot){
       st.pilot = false;
       theta = cur.theta; phi = cur.phi;
@@ -133,7 +138,9 @@ export function boot(){
   const _headTip = new THREE.Vector3();
   const _dir = new THREE.Vector3();
   let shown = 0, last = performance.now();
-  window.__debug = { st, camera, scene, keys, FLOOR_R, floorHeightAt: (x, z) => floorHeight(x, z) };
+  window.__debug = { st, camera, scene, keys, FLOOR_R,
+                     floorHeightAt: (x, z) => floorHeight(x, z),
+                     toys: { placeJellyAt: (x, y, z) => toys.placeJellyAt(x, y, z) } };
 
   function stepTurtle(sdt){
     const boost = K('ShiftLeft') || K('ShiftRight');
@@ -174,6 +181,7 @@ export function boot(){
       st.pos.x *= s; st.pos.z *= s;
     }
     st.stroke += sdt * (3.2 + st.spd * 1.5);
+    if (st.chomp > 0) st.chomp = Math.max(0, st.chomp - sdt);
   }
 
   function animateTurtle(){
@@ -190,7 +198,8 @@ export function boot(){
     const rf = Math.sin(st.stroke + 1.1);
     T.rPivL.rotation.x =  0.08 + 0.13 * rf * amp * 2.2;
     T.rPivR.rotation.x = -0.08 - 0.13 * rf * amp * 2.2;
-    T.hPiv.rotation.z = Math.sin(simT * 0.7) * 0.07 - st.vy * 0.04;
+    const chompDip = st.chomp > 0 ? 0.3 * Math.sin((0.45 - st.chomp) / 0.45 * Math.PI) : 0;
+    T.hPiv.rotation.z = Math.sin(simT * 0.7) * 0.07 - st.vy * 0.04 + chompDip;
     T.hPiv.rotation.y = Math.sin(simT * 0.42) * 0.1;
     T.turtle.updateMatrixWorld(true);
     _headTip.copy(T.headTip).applyMatrix4(T.hPiv.matrixWorld);
@@ -219,7 +228,6 @@ export function boot(){
       const bPhi = Math.max(0.85, Math.min(1.9, 1.24 + lookPitch));
       theta += wrapPi(bTheta - theta) * Math.min(1, dt * 3.5);
       phi += (bPhi - phi) * Math.min(1, dt * 3.5);
-      radius += (15 - radius) * Math.min(1, dt * 2);
       tgt.copy(st.pos);
       if (now - lastInput > 4000 && !dragging) lookYaw *= 1 - Math.min(1, dt * 0.8);
     } else {
@@ -259,6 +267,9 @@ export function boot(){
     surf.update(simT);
     rays.update(simT);
     fx.update(simT, sdt, _headTip);
+    const ev = toys.update(simT, sdt, _headTip, { pos: st.pos, ry: st.ry }, st.chomp > 0);
+    if (ev.ate){ playPop(); jellyN.textContent = ev.jellies; flashHint('yum — a jelly!', 1300); }
+    if (ev.hooped){ playChime(); hoopN.textContent = ev.hoops; flashHint('through the hoop!', 1300); }
     updateCamera(dt);
 
     shown += (TOTAL - shown) * Math.min(1, dt * 3);

@@ -30,6 +30,13 @@
     background:radial-gradient(140% 190% at 0% 100%, rgba(2,17,28,.5), rgba(2,17,28,.12) 60%, rgba(2,17,28,0) 85%);
     color:rgba(222,242,251,.96);white-space:pre;line-height:1.55}
   .keys b{color:#ffffff;font-weight:700}
+  .tg{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:22px;
+    padding:6px 14px;background:radial-gradient(130% 180% at 50% 0%, rgba(2,17,28,.5), rgba(2,17,28,.12) 65%, rgba(2,17,28,0) 85%);
+    text-shadow:0 1px 3px rgba(2,16,26,.95),0 0 10px rgba(2,16,26,.7)}
+  .tg .t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(222,242,251,.94)}
+  .tg .t b{color:#fff;font-weight:700;font-size:13px;margin-left:2px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .dot.v{background:#c28ae0}.dot.o{background:#ffbd59}
   #snd{position:absolute;left:50%;top:18%;transform:translateX(-50%);
     letter-spacing:2px;font-size:11px;color:rgba(235,252,255,.85);
     background:rgba(6,40,62,.45);padding:6px 16px;border-radius:20px;
@@ -51,14 +58,19 @@
     <div class="cnt" id="cnt">0</div>
     <div class="sub">VOXELS</div>
   </div>
+  <div class="tg">
+    <span class="t"><i class="dot v"></i> jellies <b id="jellyN">0</b></span>
+    <span class="t"><i class="dot o"></i> hoops <b id="hoopN">0</b></span>
+  </div>
   <div class="br">SEASON 06</div>
   <div class="keys"><b>wasd</b>   take the turtle &nbsp; W/S thrust · A/D steer · Q↑/E↓ rise-dive · shift boost
+swim into a jelly, or bite with space; thread the golden hoop
 <b>drag</b>   orbit the camera &nbsp; <b>scroll</b> zoom · <b>shift</b>+scroll focus
-<b>space</b>  pause &nbsp; <b>t</b> release turtle &nbsp; <b>r</b> reset &nbsp; <b>h</b> HUD &nbsp; <b>m</b> mute</div>
+<b>space</b>  chomp-eat &nbsp; <b>p</b> pause &nbsp; <b>t</b> release turtle &nbsp; <b>r</b> reset &nbsp; <b>h</b> HUD &nbsp; <b>m</b> mute</div>
   <div id="snd">click anywhere — sound is procedural</div>
 </div>
 <script type="module">
-import { boot } from './src/main.js';
+import { boot } from './src/main.js?v=3';
 boot();
 </script>
 </body>

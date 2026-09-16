@@ -32,7 +32,7 @@ export function put(map, x, y, z, c, S, over){
 }
 export function ball(map, cx, cy, cz, rx, ry, rz, c, S, fn){
   for (let x = Math.ceil((cx - rx) / S) * S; x <= cx + rx; x += S)
-    for (let y = Math.ceil((cy - ry) * S) * S; y <= cy + ry; y += S)
+    for (let y = Math.ceil((cy - ry) / S) * S; y <= cy + ry; y += S)
       for (let z = Math.ceil((cz - rz) / S) * S; z <= cz + rz; z += S){
         const e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2;
         if (e <= 1) put(map, x, y, z, fn ? fn(x, y, z, c, e) : c, S);
