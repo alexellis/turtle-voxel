@@ -3,7 +3,7 @@ import { makeTurtle } from './turtle.js?v=3';
 import { buildReef, makeSchool, surfY, floorHeight, FLOOR_R } from './reef.js?v=3';
 import { addBackdrop, makeSurface, makeRays, makeParticles } from './world.js?v=3';
 import { startAudio, toggleMute, playPop, playChime, playChew } from './audio.js?v=3';
-import { makeToys } from './toys.js?v=3';
+import { makeToys } from './toys.js?v=4';
 
 const wrapPi = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 

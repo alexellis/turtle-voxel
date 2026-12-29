@@ -68,7 +68,7 @@ export function makeToys(voxMat, floorHeight, FLOOR_R){
   const jellyPos = new THREE.Vector3(9, 1, 0);
   const hoopPos = new THREE.Vector3(12, 2, 2);
   const hoopQuat = new THREE.Quaternion();
-  let spawned = false, hoopActive = false, hoopT = 5 + rnd() * 5;
+  let spawned = false, jellyT = 0, hoopActive = false, hoopT = 5 + rnd() * 5;
   let prevSide = 0;
   const state = { jellies: 0, hoops: 0 };
   const _n = new THREE.Vector3(), _v = new THREE.Vector3(), _per = new THREE.Vector3();
@@ -93,10 +93,8 @@ export function makeToys(voxMat, floorHeight, FLOOR_R){
       ref.pos.y + vert + (rnd() - 0.5) * 4,
       ref.pos.z - Math.sin(a) * d));
   }
-  function spawnJelly(ref){ jellyPos.copy(pickAhead(ref, 0)); }
-
   function hideHoop(){ hoopActive = false; hoopRoot.visible = false; }
-  /* random spot elsewhere in the reef, not straight in front of the turtle */
+  /* random spot elsewhere in the reef */
   function pickElsewhere(ref){
     const a = rnd() * Math.PI * 2;
     const d = 8 + rnd() * 12;
@@ -104,6 +102,17 @@ export function makeToys(voxMat, floorHeight, FLOOR_R){
       ref.pos.x + Math.cos(a) * d,
       ref.pos.y + (rnd() - 0.5) * 6,
       ref.pos.z - Math.sin(a) * d));
+  }
+  function respawnJelly(ref){
+    const p = pickElsewhere(ref);
+    /* Check after clamping at the reef edge. Retry next tick if too close
+       to the turtle or within 45 degrees of its heading. */
+    const dx = p.x - ref.pos.x, dz = p.z - ref.pos.z;
+    const distance = Math.hypot(dx, dz);
+    const forward = dx * Math.cos(ref.ry) - dz * Math.sin(ref.ry);
+    if (distance < 14 || forward > distance * Math.SQRT1_2) return;
+    jellyPos.copy(p);
+    jellyRoot.visible = true;
   }
   function spawnHoop(ref, anywhere){
     const p = anywhere ? pickElsewhere(ref) : pickAhead(ref, (rnd() - 0.5) * 2);
@@ -118,21 +127,26 @@ export function makeToys(voxMat, floorHeight, FLOOR_R){
 
   function update(t, dt, headTip, ref, chomping){
     if (!spawned){
-      spawnJelly(ref);
+      jellyPos.copy(pickAhead(ref, 0));
       spawnHoop(ref, true);        /* first hoop appears right away, somewhere else */
       spawned = true;
     }
 
-    /* jelly: bob + gentle sway */
-    jellyRoot.position.set(jellyPos.x, jellyPos.y + Math.sin(t * 1.4) * 0.4, jellyPos.z);
-    jellyRoot.rotation.z = Math.sin(t * 1.1) * 0.1;
-
     let ate = false, hooped = false;
 
-    /* eat the jelly when the head/beak reaches it (wider reach while chomping) */
-    const eatR = chomping ? 4.2 : 2.4;
-    if (headTip.distanceTo(jellyRoot.position) < eatR){
-      ate = true; state.jellies++; spawnJelly(ref);
+    if (!jellyRoot.visible && dt > 0){
+      jellyT -= dt;
+      if (jellyT <= 0) respawnJelly(ref);
+    }
+    if (jellyRoot.visible){
+      jellyRoot.position.set(jellyPos.x, jellyPos.y + Math.sin(t * 1.4) * 0.4, jellyPos.z);
+      jellyRoot.rotation.z = Math.sin(t * 1.1) * 0.1;
+      const eatR = chomping ? 4.2 : 2.4;
+      if (headTip.distanceTo(jellyRoot.position) < eatR){
+        ate = true; state.jellies++;
+        jellyRoot.visible = false;
+        jellyT = 4 + rnd() * 5;
+      }
     }
 
     /* the hoop hides, then after a random jitter delay pops up elsewhere;
